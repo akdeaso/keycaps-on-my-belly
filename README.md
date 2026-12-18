@@ -21,10 +21,13 @@ sent-envelope icon. The evidence is circumstantial. The cat insists.
 ## How it works
 
 `main.py` (Python standard library only) validates the shipped
-`entry.jpg` (whole JPEG, at most 1 MiB, at most 1024x1024) and writes
-it to `$MAKEFUN_OUTPUT_DIR/entry.png`, falling back to
-`/output/entry.png`. The output is deterministic: every run writes the
-same bytes.
+`entry.jpg` — a whole JPEG from its SOI marker to its EOI marker, at
+most 1 MiB, with dimensions read from the JPEG start-of-frame segment
+and capped at 1024x1024 — then publishes those exact bytes atomically
+(staged in a temporary file, then moved into place with `os.replace`)
+as `$MAKEFUN_OUTPUT_DIR/entry.png`, falling back to
+`/output/entry.png`. The image is never re-encoded, so the output is
+deterministic: every run writes byte-identical content.
 
 ## Run it
 
